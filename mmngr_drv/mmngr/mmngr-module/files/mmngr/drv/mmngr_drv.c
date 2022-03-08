@@ -195,6 +195,12 @@ static const struct soc_device_attribute r8a77990es1[]  = {
 	{}
 };
 
+/* G2M */
+static const struct soc_device_attribute r8a774a1[]  = {
+	{ .soc_id = "r8a774a1" },
+	{}
+};
+
 /* For IPMMU Main Memory (IPMMUMM) */
 static struct hw_register ipmmumm_ip_regs[] = {
 	{"IMCTR",	IMCTRn_OFFSET(CUR_TTSEL)},
@@ -1626,7 +1632,7 @@ static int ipmmu_probe(struct platform_device *pdev)
 	else
 		is_mmu_tlb_disabled = false;
 
-	if (soc_device_match(r8a7796))
+	if (soc_device_match(r8a7796) || soc_device_match(r8a774a1))
 		ipmmu_mmu_trans_table = m3_mmu_table;
 	else if (soc_device_match(r8a77965))
 		ipmmu_mmu_trans_table = m3n_mmu_table;
@@ -1686,6 +1692,10 @@ static const struct of_device_id ipmmu_of_match[] = {
 	{
 	  .compatible	= "renesas,ipmmu-mmu-r8a77990",
 	  .data = &r8a77990_ipmmu_data
+	},
+	{
+	  .compatible   = "renesas,ipmmu-mmu-r8a774a1",
+	  .data = &r8a7796_ipmmu_data
 	},
 	{ },
 };
@@ -1828,6 +1838,14 @@ static int mm_probe(struct platform_device *pdev)
 	/* Handler for mem alloc in 2nd CMA area */
 	p->mm_dev_reserve = dev;
 	of_reserved_mem_device_init(p->mm_dev_reserve);
+
+#ifdef IPMMU_MMU_SUPPORT
+	ret = dma_set_coherent_mask(p->mm_dev_reserve, DMA_BIT_MASK(40));
+	if (ret) {
+		pr_err("MMD dma_set_coherent_mask ERROR\n");
+		return -1;
+	}$
+#endif
 
 	pkernel_virt_addr = dma_alloc_coherent(p->mm_dev_reserve,
 					mm_kernel_reserve_size,
