@@ -871,23 +871,21 @@ static int mm_ioc_share(int __user *in, struct MM_PARAM *out)
 }
 
 /* change virtual address to physical address */
-static void mm_cnv_addr(void *out)
+static void mm_cnv_addr(struct MM_PARAM *tmp)
 {
 	struct vm_area_struct *vma;
 	struct mm_struct *mm = current->mm;
-	struct MM_PARAM *tmp = (struct MM_PARAM *)out;
 	unsigned long start;
 	unsigned long pfn;
 	int lp = 0;
+	int ret = 0;
 
-	for (lp = 0; lp < 2; lp++) {
-		vma = find_vma(mm, tmp[lp].user_virt_addr);
-		if(!vma)
-			continue;
-		start = tmp[lp].user_virt_addr & PAGE_MASK;
-		follow_pfn(vma, start, &pfn);
-		tmp[lp].hard_addr = pfn << PAGE_SHIFT;
-	}
+	vma = find_vma(mm, tmp->user_virt_addr);
+	start = tmp->user_virt_addr & PAGE_MASK;
+	ret = follow_pfn(vma, start, &pfn);
+	if(ret != 0)
+		 pr_warn("Could not convert virt[%p] addr", tmp->user_virt_addr);
+	tmp->hard_addr = pfn << PAGE_SHIFT;
 
 	return;
 }
@@ -965,7 +963,6 @@ static long ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	struct MM_PARAM	*p = file->private_data;
 	struct MM_CACHE_PARAM *cachep;
 	struct device	*mm_dev;
-	struct MM_PARAM temp[2];
 
 	mm_dev = mm_drvdata->mm_dev;
 
@@ -1027,11 +1024,14 @@ static long ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 					cachep->len, DMA_TO_DEVICE);
 		break;
 	case MM_IOC_VTOP:   /* change virtual address to physical address */
-		copy_from_user(&temp, (const void __user *)arg,
-				2 * sizeof(struct MM_PARAM));
-		mm_cnv_addr(&temp);
-		copy_to_user((void*)arg, &temp, 2 * sizeof(struct MM_PARAM));
-		break;
+		{
+			struct MM_PARAM temp;
+
+			mm_ioc_set((int __user *) arg, &temp);
+			mm_cnv_addr(&temp);
+			mm_ioc_get(&temp, (int __user *)arg);
+			break;
+		}
 	default:
 		pr_err("%s MMD CMD EFAULT\n", __func__);
 		ret = -EFAULT;
