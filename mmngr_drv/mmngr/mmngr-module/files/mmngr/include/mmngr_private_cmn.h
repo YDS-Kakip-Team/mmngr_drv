@@ -87,5 +87,7 @@ struct MM_CACHE_PARAM {
 #define MM_IOC_SHARE	_IOWR(MM_IOC_MAGIC, 6, struct MM_PARAM)
 #define MM_IOC_FLUSH	_IOWR(MM_IOC_MAGIC, 7, struct MM_CACHE_PARAM)
 #define MM_IOC_INVAL	_IOWR(MM_IOC_MAGIC, 8, struct MM_CACHE_PARAM)
+/* virt to phys */
+#define MM_IOC_VTOP     _IOWR(MM_IOC_MAGIC, 9, struct MM_PARAM)
 
 #endif	/* __MMNGR_PRIVATE_CMN_H__ */
