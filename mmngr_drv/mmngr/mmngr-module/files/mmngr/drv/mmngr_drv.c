@@ -195,9 +195,15 @@ static const struct soc_device_attribute r8a77990es1[]  = {
 	{}
 };
 
-/* G2M */
+/* G2M v1.3 */
 static const struct soc_device_attribute r8a774a1[]  = {
 	{ .soc_id = "r8a774a1" },
+	{}
+};
+
+/* G2M v3.0 */
+static const struct soc_device_attribute r8a774a3[]  = {
+	{ .soc_id = "r8a774a3" },
 	{}
 };
 
@@ -1638,7 +1644,7 @@ static int ipmmu_probe(struct platform_device *pdev)
 
 	if (soc_device_match(r8a7795es1))
 		rcar_gen3_ipmmu = r8a7795es1_ipmmu;
-	else if (soc_device_match(r8a7796es1))
+	else if (soc_device_match(r8a7796es1) || soc_device_match(r8a774a1))
 		rcar_gen3_ipmmu = r8a7796es1_ipmmu;
 	else
 		rcar_gen3_ipmmu = data->ipmmu_data;
@@ -1650,7 +1656,8 @@ static int ipmmu_probe(struct platform_device *pdev)
 	else
 		is_mmu_tlb_disabled = false;
 
-	if (soc_device_match(r8a7796) || soc_device_match(r8a774a1))
+	if (soc_device_match(r8a7796) || soc_device_match(r8a774a1) ||
+	    soc_device_match(r8a774a3))
 		ipmmu_mmu_trans_table = m3_mmu_table;
 	else if (soc_device_match(r8a77965) || soc_device_match(r8a774b1))
 		ipmmu_mmu_trans_table = m3n_mmu_table;
@@ -1713,6 +1720,10 @@ static const struct of_device_id ipmmu_of_match[] = {
 	},
 	{
 	  .compatible   = "renesas,ipmmu-mmu-r8a774a1",
+	  .data = &r8a7796_ipmmu_data
+	},
+	{
+	  .compatible   = "renesas,ipmmu-mmu-r8a774a3",
 	  .data = &r8a7796_ipmmu_data
 	},
 	{
