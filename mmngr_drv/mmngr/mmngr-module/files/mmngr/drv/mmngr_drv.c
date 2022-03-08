@@ -849,6 +849,8 @@ static void mm_cnv_addr(int __user *out)
 
 	for (lp = 0; lp < 2; lp++) {
 		vma = find_vma(mm, tmp[lp].user_virt_addr);
+		if(!vma)
+			continue;
 		start = tmp[lp].user_virt_addr & PAGE_MASK;
 		follow_pfn(vma, start, &pfn);
 		tmp[lp].hard_addr = pfn << PAGE_SHIFT;
