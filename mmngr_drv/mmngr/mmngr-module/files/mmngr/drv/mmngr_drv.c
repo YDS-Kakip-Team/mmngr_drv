@@ -1257,6 +1257,12 @@ static int parse_legacy_memory_node(struct device_node *np)
 }
 #endif
 
+static const struct soc_device_attribute rzg2l_match[] = {
+	{ .family = "RZ/G2L" },
+	{ .family = "RZ/G2UL" },
+	{ /* sentinel*/ }
+};
+
 static int parse_reserved_mem_dt(struct device_node *np)
 {
 	int ret = 0;
@@ -1271,15 +1277,18 @@ static int parse_reserved_mem_dt(struct device_node *np)
 			 "(linux,multimedia) from DT\n");
 		return ret;
 	}
-	/* Parse reserved memory for lossy compression feature */
-	ret = _parse_reserved_mem_dt(np, "memory-region",
-				     "linux,lossy_decompress",
-				     &mm_lossybuf_addr,
-				     &mm_lossybuf_size);
-	if (ret) {
-		pr_warn("Failed to parse Lossy reserved area" \
-			"(linux,lossy_decompress) from DT\n");
-		ret = 0; /* Let MMNGR support other features */
+
+	if (!soc_device_match(rzg2l_match)) {
+		/* Parse reserved memory for lossy compression feature */
+		ret = _parse_reserved_mem_dt(np, "memory-region",
+					     "linux,lossy_decompress",
+					     &mm_lossybuf_addr,
+					     &mm_lossybuf_size);
+		if (ret) {
+			pr_warn("Failed to parse Lossy reserved area" \
+				"(linux,lossy_decompress) from DT\n");
+			ret = 0; /* Let MMNGR support other features */
+		}
 	}
 	return ret;
 }
@@ -1789,10 +1798,12 @@ static int mm_probe(struct platform_device *pdev)
 	}
 #endif
 
-	ret = init_lossy_info();
-	if (ret) {
-		pr_err("MMD mm_init ERROR\n");
-		return -1;
+	if (!soc_device_match(rzg2l_match)) {
+		ret = init_lossy_info();
+		if (ret) {
+			pr_err("MMD mm_init ERROR\n");
+			return -1;
+		}
 	}
 
 	p = kzalloc(sizeof(struct MM_DRVDATA), GFP_KERNEL);
