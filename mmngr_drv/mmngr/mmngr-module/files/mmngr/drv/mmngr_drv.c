@@ -108,7 +108,7 @@ static u64			ipmmu_addr_section_3;
 static phys_addr_t		*ipmmu_mmu_trans_table;
 static pgdval_t			*ipmmu_mmu_pgd;
 
-/* Translation table for all IPMMU in R-Car H3 */
+/* Translation table for all IPMMU in R-Car H3N - Swap mode */
 static phys_addr_t h3_mmu_table[4] = {
 	H3_IPMMU_ADDR_SECTION_0,
 	H3_IPMMU_ADDR_SECTION_1,
