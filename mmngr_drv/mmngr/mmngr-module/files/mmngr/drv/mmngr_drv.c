@@ -871,7 +871,7 @@ static int mm_ioc_share(int __user *in, struct MM_PARAM *out)
 }
 
 /* change virtual address to physical address */
-static void mm_cnv_addr(int __user *out)
+static void mm_cnv_addr(void *out)
 {
 	struct vm_area_struct *vma;
 	struct mm_struct *mm = current->mm;
@@ -965,6 +965,7 @@ static long ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	struct MM_PARAM	*p = file->private_data;
 	struct MM_CACHE_PARAM *cachep;
 	struct device	*mm_dev;
+	struct MM_PARAM temp[2];
 
 	mm_dev = mm_drvdata->mm_dev;
 
@@ -1026,7 +1027,10 @@ static long ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 					cachep->len, DMA_TO_DEVICE);
 		break;
 	case MM_IOC_VTOP:   /* change virtual address to physical address */
-		mm_cnv_addr((int __user *)arg);
+		copy_from_user(&temp, (const void __user *)arg,
+				2 * sizeof(struct MM_PARAM));
+		mm_cnv_addr(&temp);
+		copy_to_user((void*)arg, &temp, 2 * sizeof(struct MM_PARAM));
 		break;
 	default:
 		pr_err("%s MMD CMD EFAULT\n", __func__);
