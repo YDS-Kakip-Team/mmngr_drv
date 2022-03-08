@@ -205,7 +205,7 @@ static void mm_exit(void);
 static int validate_memory_map(void);
 
 #ifdef MMNGR_SALVATORX
-#define MM_OMXBUF_SIZE		(256 * 1024 * 1024)
+#define MM_OMXBUF_SIZE		(128 * 1024 * 1024)
 #endif /* MMNGR_SALVATORX */
 
 #ifdef MMNGR_EBISU
