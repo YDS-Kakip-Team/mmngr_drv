@@ -207,6 +207,12 @@ static const struct soc_device_attribute r8a774b1[]  = {
 	{}
 };
 
+/* G2E */
+static const struct soc_device_attribute r8a774c0[]  = {
+	{ .soc_id = "r8a774c0" },
+	{}
+};
+
 /* For IPMMU Main Memory (IPMMUMM) */
 static struct hw_register ipmmumm_ip_regs[] = {
 	{"IMCTR",	IMCTRn_OFFSET(CUR_TTSEL)},
@@ -1642,7 +1648,7 @@ static int ipmmu_probe(struct platform_device *pdev)
 		ipmmu_mmu_trans_table = m3_mmu_table;
 	else if (soc_device_match(r8a77965) || soc_device_match(r8a774b1))
 		ipmmu_mmu_trans_table = m3n_mmu_table;
-	else if (soc_device_match(r8a77990))
+	else if (soc_device_match(r8a77990) || soc_device_match(r8a774c0))
 		ipmmu_mmu_trans_table = e3_mmu_table;
 	else /* H3 */
 		ipmmu_mmu_trans_table = h3_mmu_table;
@@ -1706,6 +1712,10 @@ static const struct of_device_id ipmmu_of_match[] = {
 	{
 	  .compatible = "renesas,ipmmu-mmu-r8a774b1",
 	  .data = &r8a77965_ipmmu_data
+	},
+	{
+	  .compatible = "renesas,ipmmu-mmu-r8a774c0",
+	  .data = &r8a77990_ipmmu_data
 	},
 	{ },
 };
@@ -1854,7 +1864,7 @@ static int mm_probe(struct platform_device *pdev)
 	if (ret) {
 		pr_err("MMD dma_set_coherent_mask ERROR\n");
 		return -1;
-	}$
+	}
 #endif
 
 	pkernel_virt_addr = dma_alloc_coherent(p->mm_dev_reserve,
