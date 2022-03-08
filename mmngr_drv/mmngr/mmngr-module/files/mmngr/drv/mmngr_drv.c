@@ -213,6 +213,12 @@ static const struct soc_device_attribute r8a774c0[]  = {
 	{}
 };
 
+/* G2H */
+static const struct soc_device_attribute r8a774e1[]  = {
+	{ .soc_id = "r8a774e1" },
+	{}
+};
+
 /* For IPMMU Main Memory (IPMMUMM) */
 static struct hw_register ipmmumm_ip_regs[] = {
 	{"IMCTR",	IMCTRn_OFFSET(CUR_TTSEL)},
@@ -1650,7 +1656,7 @@ static int ipmmu_probe(struct platform_device *pdev)
 		ipmmu_mmu_trans_table = m3n_mmu_table;
 	else if (soc_device_match(r8a77990) || soc_device_match(r8a774c0))
 		ipmmu_mmu_trans_table = e3_mmu_table;
-	else /* H3 */
+	else /* H3 or RZ/G2H */
 		ipmmu_mmu_trans_table = h3_mmu_table;
 
 	ipmmu_addr_section_0 = ipmmu_mmu_trans_table[0];
@@ -1716,6 +1722,10 @@ static const struct of_device_id ipmmu_of_match[] = {
 	{
 	  .compatible = "renesas,ipmmu-mmu-r8a774c0",
 	  .data = &r8a77990_ipmmu_data
+	},
+	{
+	  .compatible	= "renesas,ipmmu-mmu-r8a774e1",
+	  .data		= &r8a7795_ipmmu_data
 	},
 	{ },
 };
