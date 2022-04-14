@@ -1290,6 +1290,7 @@ static int parse_legacy_memory_node(struct device_node *np)
 static const struct soc_device_attribute rzg2l_match[] = {
 	{ .family = "RZ/G2L" },
 	{ .family = "RZ/G2UL" },
+	{ .family = "RZ/V2L" },
 	{ /* sentinel*/ }
 };
 
