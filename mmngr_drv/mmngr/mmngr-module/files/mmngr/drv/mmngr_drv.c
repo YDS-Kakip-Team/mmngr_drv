@@ -880,12 +880,14 @@ static void mm_cnv_addr(struct MM_PARAM *tmp)
 	int lp = 0;
 	int ret = 0;
 
+	mmap_read_lock(mm);
 	vma = find_vma(mm, tmp->user_virt_addr);
 	start = tmp->user_virt_addr & PAGE_MASK;
 	ret = follow_pfn(vma, start, &pfn);
 	if(ret != 0)
 		 pr_warn("Could not convert virt[%p] addr", tmp->user_virt_addr);
 	tmp->hard_addr = pfn << PAGE_SHIFT;
+	mmap_read_unlock(mm);
 
 	return;
 }
